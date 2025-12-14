@@ -1,11 +1,39 @@
-# React + TypeScript + Vite
+# Timeline Agent App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI-powered timeline generator that uses agent.ai to create interactive timelines based on user input and date ranges.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Generate timelines from natural language descriptions
+- Specify custom date ranges
+- Real-time timeline generation using AI agent
+- Clean, modern UI built with React + TypeScript + Vite
+
+## Webhook Configuration
+
+The agent.ai webhook endpoints are configured in **`src/config/webhook.ts`**. This file contains:
+- Agent and webhook IDs
+- API endpoint URLs
+- TypeScript interfaces for request/response types
+
+To modify the webhook configuration, edit the values in `src/config/webhook.ts`.
+
+## Getting Started
+
+### Install Dependencies
+```bash
+npm install
+```
+
+### Run Development Server
+```bash
+npm run dev
+```
+
+### Build for Production
+```bash
+npm run build
+```
 
 ## React Compiler
 

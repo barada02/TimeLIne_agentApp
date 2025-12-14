@@ -1,35 +1,119 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, FormEvent } from 'react';
+import { TimelineService } from './services/timelineService';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [userInput, setUserInput] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [timelineHtml, setTimelineHtml] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    
+    if (!userInput.trim() || !dateFrom || !dateTo) {
+      setError('Please fill in all fields');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setTimelineHtml('');
+
+    try {
+      // Initiate timeline generation
+      const runId = await TimelineService.generateTimeline(
+        userInput,
+        dateFrom,
+        dateTo
+      );
+
+      // Poll for completion
+      const htmlResponse = await TimelineService.pollUntilComplete(
+        runId,
+        () => console.log('Still processing...')
+      );
+
+      setTimelineHtml(htmlResponse);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="app-container">
+      <header>
+        <h1>Timeline Generator</h1>
+        <p>Generate interactive timelines using AI</p>
+      </header>
+
+      <main>
+        <form onSubmit={handleSubmit} className="timeline-form">
+          <div className="form-group">
+            <label htmlFor="userInput">
+              What timeline would you like to generate?
+            </label>
+            <textarea
+              id="userInput"
+              value={userInput}
+              onChange={(e) => setUserInput(e.target.value)}
+              placeholder="E.g., Major events in World War II"
+              rows={4}
+              disabled={loading}
+            />
+          </div>
+
+          <div className="date-range">
+            <div className="form-group">
+              <label htmlFor="dateFrom">From Date</label>
+              <input
+                type="date"
+                id="dateFrom"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="dateTo">To Date</label>
+              <input
+                type="date"
+                id="dateTo"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+          </div>
+
+          <button type="submit" disabled={loading} className="generate-btn">
+            {loading ? 'Generating Timeline...' : 'Generate Timeline'}
+          </button>
+        </form>
+
+        {error && (
+          <div className="error-message">
+            <strong>Error:</strong> {error}
+          </div>
+        )}
+
+        {timelineHtml && (
+          <div className="timeline-container">
+            <h2>Generated Timeline</h2>
+            <div 
+              className="timeline-content"
+              dangerouslySetInnerHTML={{ __html: timelineHtml }}
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
